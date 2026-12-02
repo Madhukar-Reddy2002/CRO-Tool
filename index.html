@@ -1,1 +1,393 @@
-Test
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Uplift Lab | A/B test planner and analyzer</title>
+    <meta name="description" content="Plan A/B tests, read conversion and revenue results, and see what they are worth. Frequentist and Bayesian views, confidence intervals, sample ratio checks and exportable charts." />
+    <meta name="theme-color" content="#183060" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="stylesheet" href="styles.css" />
+
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-5WCBJPWZ');</script>
+    <!-- End Google Tag Manager -->
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-RBKLSC2V5Z"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-RBKLSC2V5Z');
+    </script>
+  </head>
+  <body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5WCBJPWZ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    <a class="skip-link" href="#main">Skip to the calculators</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="./" aria-label="Uplift Lab home">
+          <img src="logo.svg" alt="" width="42" height="42" />
+          <span class="brand-text">
+            <span class="brand-name">Uplift Lab</span>
+            <span class="brand-tag">A/B test planning and analysis for CRO analysts</span>
+          </span>
+        </a>
+        <button type="button" class="btn btn-primary" id="share-link" data-action="link">Copy share link</button>
+      </div>
+      <div class="wrap">
+        <div class="tabs" role="tablist" aria-label="Calculators">
+          <button type="button" class="tab" role="tab" id="tab-plan" aria-controls="panel-plan" aria-selected="true" data-tab="plan">Test Duration<span class="tab-extra"> Calculator</span></button>
+          <button type="button" class="tab" role="tab" id="tab-conv" aria-controls="panel-conv" aria-selected="false" tabindex="-1" data-tab="conv">Significance<span class="tab-extra"> Calculator</span></button>
+          <button type="button" class="tab" role="tab" id="tab-mean" aria-controls="panel-mean" aria-selected="false" tabindex="-1" data-tab="mean">Revenue &amp; Mean<span class="tab-extra"> Metrics</span></button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <noscript><p class="notice notice-warn">Uplift Lab needs JavaScript to run its calculators.</p></noscript>
+
+      <!-- ============================================================ -->
+      <!-- 1. PLAN                                                       -->
+      <!-- ============================================================ -->
+      <section id="panel-plan" class="panel" role="tabpanel" aria-labelledby="tab-plan">
+        <div class="panel-intro">
+          <h1>Test Duration Calculator</h1>
+          <p>Estimate how many days an A/B test should run from your traffic, baseline conversion rate and the smallest uplift worth detecting.</p>
+        </div>
+
+        <div class="layout">
+          <div class="inputs inputs-sticky">
+            <div class="card">
+              <h2 class="card-title">Test parameters</h2>
+
+              <div class="field">
+                <label for="input-daily-visitors">Daily visitors (all variants)</label>
+                <input id="input-daily-visitors" type="number" min="1" step="any" inputmode="decimal" value="350" />
+              </div>
+              <div class="field">
+                <label for="input-cvr">Baseline conversion rate (%)</label>
+                <input id="input-cvr" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" value="15" />
+              </div>
+              <div class="field">
+                <label for="input-expected-uplift">Minimum detectable effect (expected uplift %)</label>
+                <input id="input-expected-uplift" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" value="10" aria-describedby="uplift-hint" />
+                <p class="hint" id="uplift-hint">Relative to baseline: 10 means a 15% rate improving to 16.5%.</p>
+              </div>
+              <div class="field">
+                <label for="input-variants-count">Number of variants (including control)</label>
+                <div class="stepper">
+                  <button type="button" id="input-minus" class="btn-icon" aria-label="Remove a variant" data-action="plan-dec">&minus;</button>
+                  <input id="input-variants-count" type="number" min="2" max="5" value="2" />
+                  <button type="button" id="plus-button" class="btn-icon" aria-label="Add a variant" data-action="plan-inc">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">Statistical settings</h2>
+              <div class="field">
+                <label for="testtype">Test type</label>
+                <select id="testtype" aria-describedby="testtype-hint">
+                  <option value="one_tailed" id="one-tailed-test" selected>One-tailed (detect improvements only)</option>
+                  <option value="two_tailed" id="twotailed-test">Two-tailed (detect any difference)</option>
+                </select>
+                <p class="hint" id="testtype-hint">Best for optimization experiments aiming for improvements.</p>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="input-confidence">Confidence level</label>
+                  <select id="input-confidence">
+                    <option value="80" selected>80%</option>
+                    <option value="85">85%</option>
+                    <option value="90">90%</option>
+                    <option value="95">95%</option>
+                    <option value="99">99%</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="input-stat-power">Statistical power</label>
+                  <select id="input-stat-power">
+                    <option value="80" selected>80%</option>
+                    <option value="85">85%</option>
+                    <option value="90">90%</option>
+                    <option value="95">95%</option>
+                    <option value="99">99%</option>
+                  </select>
+                </div>
+              </div>
+
+              <details id="duration-details" class="disclosure">
+                <summary>View test duration formula &amp; terms</summary>
+                <div class="disclosure-body">
+                  <p class="formula">Days = Variants &times; Confidence Constant &times; (&radic;(CR &times; (1 &minus; CR)) &divide; (CR &times; Uplift))&sup2; &divide; Daily Visitors</p>
+                  <p class="formula">Confidence Constant = 2 &times; (Z&alpha; + Z&beta;)&sup2;</p>
+                  <ul>
+                    <li><strong>CR</strong>: baseline conversion rate as a decimal.</li>
+                    <li><strong>Uplift</strong>: minimum detectable improvement as a decimal.</li>
+                    <li><strong>Z&alpha;</strong>: z-score for the confidence level (depends on one- or two-tailed).</li>
+                    <li><strong>Z&beta;</strong>: z-score for the statistical power.</li>
+                  </ul>
+                  <p>Higher confidence, higher power and a smaller detectable uplift all lengthen the test.</p>
+                </div>
+              </details>
+            </div>
+
+            <div id="plan-errors" class="error-box" role="alert" hidden></div>
+            <div class="actions">
+              <button type="button" class="btn btn-primary btn-block" data-action="plan-calc" data-primary>Calculate Test Duration</button>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">Working backwards</h2>
+              <p class="hint hint-lead">Already know how long you can run? Find the smallest uplift you can reliably detect with the settings above.</p>
+              <div class="field">
+                <label for="input-planned-days">Planned run time (days)</label>
+                <input id="input-planned-days" type="number" min="1" step="1" inputmode="numeric" value="28" />
+              </div>
+              <div id="mde-errors" class="error-box" role="alert" hidden></div>
+              <button type="button" class="btn btn-secondary btn-block" data-action="mde-calc">Find detectable uplift</button>
+              <div id="mde-result" class="mde-result" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <div class="results" id="plan-results"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 2. CONVERSION SIGNIFICANCE                                    -->
+      <!-- ============================================================ -->
+      <section id="panel-conv" class="panel" role="tabpanel" aria-labelledby="tab-conv" hidden>
+        <div class="panel-intro">
+          <h1>Significance Calculator</h1>
+          <p>Enter visitors and conversions for each group. You get the verdict, confidence intervals, a Bayesian second opinion, data-quality checks and what the result is worth.</p>
+        </div>
+
+        <div class="layout">
+          <div class="inputs">
+            <div class="card">
+              <h2 class="card-title">Test settings</h2>
+              <div class="field">
+                <label for="conv-testtype">Hypothesis test type</label>
+                <select id="conv-testtype" aria-describedby="conv-testtype-hint">
+                  <option value="one_tailed" selected>One-tailed (detect improvements only)</option>
+                  <option value="two_tailed">Two-tailed (detect any difference)</option>
+                </select>
+                <p class="hint" id="conv-testtype-hint"></p>
+              </div>
+              <div class="field">
+                <label for="input-significance-confidence">Target confidence level</label>
+                <select id="input-significance-confidence">
+                  <option value="80">80%</option>
+                  <option value="85">85%</option>
+                  <option value="90">90%</option>
+                  <option value="95" selected>95%</option>
+                  <option value="99">99%</option>
+                </select>
+                <p class="hint">A variant is called significant only when its confidence reaches this level.</p>
+              </div>
+              <div class="field">
+                <label for="conv-split">Intended traffic split</label>
+                <select id="conv-split">
+                  <option value="even" selected>Even split (default)</option>
+                  <option value="custom">Custom split (for example 80/20)</option>
+                </select>
+                <p class="hint">Used by the sample ratio mismatch check.</p>
+              </div>
+              <div class="field" id="conv-bonf-wrap" hidden>
+                <label class="check" for="input-bonferroni">
+                  <input type="checkbox" id="input-bonferroni" />
+                  <span>Correct for multiple comparisons (Bonferroni)</span>
+                </label>
+                <p class="hint" id="conv-bonf-hint"></p>
+              </div>
+              <details class="disclosure">
+                <summary>View statistical formula &amp; terms</summary>
+                <div class="disclosure-body">
+                  <p class="formula">Z = (pB &minus; pA) &divide; &radic;(pPool &times; (1 &minus; pPool) &times; (1/nA + 1/nB))</p>
+                  <ul>
+                    <li><strong>p-value</strong>: how likely a difference at least this large would be if the variant and control truly performed the same.</li>
+                    <li><strong>Confidence (1 &minus; p)</strong>: (1 &minus; p-value) &times; 100. It is not the probability that the variant is better. The Bayesian view gives that.</li>
+                    <li><strong>Uplift</strong>: relative improvement of the variant over the control.</li>
+                    <li><strong>Confidence interval</strong>: likely range of the absolute difference in conversion rate, in percentage points.</li>
+                    <li><strong>Expected loss</strong>: the conversion rate you would give up, on average, if you ship the variant and it is actually worse.</li>
+                  </ul>
+                </div>
+              </details>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">Test data</h2>
+              <div class="group-count">
+                <span id="conv-count-label" class="group-count-label"></span>
+                <div class="stepper-inline">
+                  <button type="button" id="conv-remove" class="btn-icon" aria-label="Remove the last variant" data-action="group-remove" data-kind="conv">&minus;</button>
+                  <button type="button" id="conv-add" class="btn-icon" aria-label="Add a variant" data-action="group-add" data-kind="conv">+</button>
+                </div>
+              </div>
+              <div id="conv-groups"></div>
+            </div>
+
+            <details class="card disclosure disclosure-card" id="conv-biz">
+              <summary>Business impact (optional)</summary>
+              <div class="disclosure-body">
+                <p class="hint hint-lead">Turn the result into conversions and money over a time horizon.</p>
+                <div class="field">
+                  <label for="biz-visitors">Monthly visitors who would see the winner</label>
+                  <input id="biz-visitors" type="number" min="0" step="any" inputmode="decimal" value="60000" />
+                </div>
+                <div class="field">
+                  <label for="biz-value">Value per conversion (optional)</label>
+                  <input id="biz-value" type="number" min="0" step="any" inputmode="decimal" value="85" />
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="biz-months">Horizon (months)</label>
+                    <input id="biz-months" type="number" min="1" max="120" step="1" inputmode="numeric" value="12" />
+                  </div>
+                  <div class="field">
+                    <label for="biz-currency">Currency symbol</label>
+                    <input id="biz-currency" type="text" maxlength="4" value="$" />
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <div id="conv-errors" class="error-box" role="alert" hidden></div>
+            <div class="actions actions-stack">
+              <button type="button" class="btn btn-primary btn-block" data-action="conv-analyze" data-primary>Analyze Results</button>
+              <div class="actions-row">
+                <button type="button" class="btn btn-secondary" data-action="group-example" data-kind="conv">Load example</button>
+                <button type="button" class="btn btn-ghost" data-action="group-clear" data-kind="conv">Clear all</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="results" id="conv-results"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 3. REVENUE / MEAN METRICS                                     -->
+      <!-- ============================================================ -->
+      <section id="panel-mean" class="panel" role="tabpanel" aria-labelledby="tab-mean" hidden>
+        <div class="panel-intro">
+          <h1>Revenue &amp; Mean Metrics</h1>
+          <p>For metrics that are averages, such as revenue per visitor, order value or pages per session. Enter each group's sample size, average and standard deviation (Welch's t-test).</p>
+        </div>
+
+        <div class="layout">
+          <div class="inputs">
+            <div class="card">
+              <h2 class="card-title">Test settings</h2>
+              <div class="field">
+                <label for="mean-metric">Metric name</label>
+                <input id="mean-metric" type="text" maxlength="40" value="Revenue per visitor" />
+              </div>
+              <div class="field">
+                <label for="mean-testtype">Hypothesis test type</label>
+                <select id="mean-testtype" aria-describedby="mean-testtype-hint">
+                  <option value="one_tailed" selected>One-tailed (detect improvements only)</option>
+                  <option value="two_tailed">Two-tailed (detect any difference)</option>
+                </select>
+                <p class="hint" id="mean-testtype-hint"></p>
+              </div>
+              <div class="field">
+                <label for="mean-confidence">Target confidence level</label>
+                <select id="mean-confidence">
+                  <option value="80">80%</option>
+                  <option value="85">85%</option>
+                  <option value="90">90%</option>
+                  <option value="95" selected>95%</option>
+                  <option value="99">99%</option>
+                </select>
+              </div>
+              <div class="field" id="mean-bonf-wrap" hidden>
+                <label class="check" for="mean-bonferroni">
+                  <input type="checkbox" id="mean-bonferroni" />
+                  <span>Correct for multiple comparisons (Bonferroni)</span>
+                </label>
+                <p class="hint" id="mean-bonf-hint"></p>
+              </div>
+              <details class="disclosure">
+                <summary>View statistical formula &amp; terms</summary>
+                <div class="disclosure-body">
+                  <p class="formula">t = (meanB &minus; meanA) &divide; &radic;(sdA&sup2;/nA + sdB&sup2;/nB)</p>
+                  <p>Degrees of freedom use the Welch&ndash;Satterthwaite approximation, so the two groups do not need equal variance or equal size.</p>
+                  <p>Revenue data is usually skewed with a long tail. The t-test is reliable with thousands of visitors per group; with small samples treat the result as indicative and consider a bootstrap.</p>
+                </div>
+              </details>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">Test data</h2>
+              <div class="group-count">
+                <span id="mean-count-label" class="group-count-label"></span>
+                <div class="stepper-inline">
+                  <button type="button" id="mean-remove" class="btn-icon" aria-label="Remove the last variant" data-action="group-remove" data-kind="mean">&minus;</button>
+                  <button type="button" id="mean-add" class="btn-icon" aria-label="Add a variant" data-action="group-add" data-kind="mean">+</button>
+                </div>
+              </div>
+              <div id="mean-groups"></div>
+            </div>
+
+            <details class="card disclosure disclosure-card" id="mean-biz">
+              <summary>Business impact (optional)</summary>
+              <div class="disclosure-body">
+                <p class="hint hint-lead">Scale the per-visitor difference to your traffic.</p>
+                <div class="field">
+                  <label for="mean-biz-visitors">Monthly visitors who would see the winner</label>
+                  <input id="mean-biz-visitors" type="number" min="0" step="any" inputmode="decimal" value="60000" />
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="mean-biz-months">Horizon (months)</label>
+                    <input id="mean-biz-months" type="number" min="1" max="120" step="1" inputmode="numeric" value="12" />
+                  </div>
+                  <div class="field">
+                    <label for="mean-biz-currency">Currency symbol</label>
+                    <input id="mean-biz-currency" type="text" maxlength="4" value="$" />
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <div id="mean-errors" class="error-box" role="alert" hidden></div>
+            <div class="actions actions-stack">
+              <button type="button" class="btn btn-primary btn-block" data-action="mean-analyze" data-primary>Analyze Results</button>
+              <div class="actions-row">
+                <button type="button" class="btn btn-secondary" data-action="group-example" data-kind="mean">Load example</button>
+                <button type="button" class="btn btn-ghost" data-action="group-clear" data-kind="mean">Clear all</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="results" id="mean-results"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p><strong>Uplift Lab</strong> is built with plain HTML, CSS and JavaScript. Calculations run in your browser and the app never uploads what you enter. A share link stores your inputs in the link itself.</p>
+        <p class="footer-small">Statistics are checked against SciPy reference values. Read results once, at the planned sample size, and confirm guardrail metrics before shipping.</p>
+      </div>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
+
+    <script src="stats.js"></script>
+    <script src="charts.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
